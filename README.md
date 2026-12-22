@@ -67,3 +67,57 @@ Sur Windows, Tomcat peut être démarré avec `bin\startup.bat`. Sur Linux/macOS
 - Les JSP utilisent JSTL 3 avec l'URI `jakarta.tags.core`.
 - Les pages JSP ne contiennent pas de requêtes SQL.
 - Pour une vraie boutique, ajouter l'authentification, la protection CSRF, la validation renforcée, la gestion des erreurs et un processus de paiement sécurisé. Cette application est un support pédagogique, pas une boutique prête pour la production.
+
+
+## Évaluation 3 — Orchestration des services REST avec Camunda
+
+### Architecture
+
+Cette évaluation consiste à orchestrer les services REST de l'application UniShop à l'aide de Camunda 7.
+
+L'architecture repose sur trois composants :
+
+- **UniShop** : application Java qui expose les services REST pour consulter les produits et créer les commandes.
+- **Camunda 7** : moteur BPMN chargé de piloter le processus de commande.
+- **Worker Java** : client External Task qui communique avec Camunda et invoque les API REST d'UniShop.
+
+### Déroulement du processus
+
+1. Réception d'une demande de commande.
+2. Consultation du produit via le service REST GET.
+3. Vérification de la disponibilité du stock.
+4. Si le stock est suffisant, création de la commande via le service REST POST.
+5. Sinon, refus de la commande.
+
+### Technologies utilisées
+
+- Java 17
+- Maven
+- Camunda Platform 7.24
+- BPMN 2.0
+- Jakarta REST / Jersey
+- Jackson
+- Java HttpClient
+
+### Configuration locale
+
+- UniShop : `http://localhost:8081/UniShop`
+- API REST : `http://localhost:8081/UniShop/api`
+- Camunda : `http://localhost:8082/camunda`
+- Camunda REST : `http://localhost:8082/engine-rest`
+
+### Exécution du Worker
+
+Depuis le dossier `worker/`, exécuter :
+
+```bash
+mvn clean package
+mvn org.codehaus.mojo:exec-maven-plugin:3.5.0:java -Dexec.mainClass=tn.unishop.WorkerApplication
+```
+
+Le Worker doit être démarré après UniShop et Camunda.
+
+### Scénarios testés
+
+- **Stock suffisant** : la commande est créée avec succès.
+- **Stock insuffisant** : la commande est refusée et le processus se termine sans créer de commande.
